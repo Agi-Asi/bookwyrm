@@ -264,9 +264,9 @@ def add_or_remove_authors(request, data):
             if sub(r"\D", "", str(i.isni)) == sub(r"\D", "", str(a.isni))
         ]
 
-        matches = list(filter(lambda x: x not in exists, isni_authors))
-        # combine existing and isni authors
-        matches.extend(author_matches)
+        # combine existing and isni authors (local authors first)
+        matches = list(author_matches)
+        matches.extend(filter(lambda x: x not in exists, isni_authors))
 
         data["author_matches"].append(
             {

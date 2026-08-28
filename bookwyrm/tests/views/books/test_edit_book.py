@@ -11,7 +11,7 @@ from django.test import TestCase
 from django.test.client import RequestFactory
 from django.utils import timezone
 
-from bookwyrm import forms, models, views, settings
+from bookwyrm import activitypub, forms, models, settings, views
 from bookwyrm.views.books.edit_book import add_or_remove_authors
 from bookwyrm.tests.validate_html import validate_html
 from bookwyrm.tests.views.books.test_book import _setup_cover_url
@@ -441,6 +441,32 @@ class EditBookViews(TestCase):
             self.assertEqual(result["add_author"], [author_name])
             self.assertEqual(len(result["author_matches"]), 1)
             self.assertEqual(result["author_matches"][0]["name"], author_name)
+
+    def test_add_authors_helper_local_before_isni(self):
+        """ensures local database authors are listed before ISNI search matches"""
+        local_author = models.Author.objects.create(name="Jane Austen")
+        isni_author = activitypub.Author(
+            id="https://isni.org/isni/0000000121200000",
+            name="Jane Austen",
+            isni="0000000121200000",
+            bio="Pride and Prejudice",
+        )
+        form = forms.EditionForm(instance=self.book)
+        form.data["title"] = "New Title"
+        form.data["last_edited_by"] = self.local_user.id
+        form.data["add_author"] = ["Jane Austen"]
+        request = self.factory.post("", form.data)
+        request.user = self.local_user
+
+        with patch("bookwyrm.views.books.edit_book.find_authors_by_name") as mock:
+            mock.return_value = [isni_author]
+            result = add_or_remove_authors(request, form.data)
+
+        self.assertTrue(result["confirm_mode"])
+        matches = result["author_matches"][0]["matches"]
+        self.assertEqual(len(matches), 2)
+        self.assertEqual(matches[0], local_author)
+        self.assertEqual(matches[1], isni_author)
 
     def test_create_book_get(self):
         """there are so many views, this just makes sure it LOADS"""
