@@ -57,14 +57,19 @@ def unfollow(request):
             user_subject=request.user, user_object=to_unfollow
         ).delete()
     except models.UserFollows.DoesNotExist:
-        clear_cache(request.user, to_unfollow)
+        pass
 
     try:
         models.UserFollowRequest.objects.get(
             user_subject=request.user, user_object=to_unfollow
         ).delete()
     except models.UserFollowRequest.DoesNotExist:
-        clear_cache(request.user, to_unfollow)
+        pass
+
+    # The relationship cache must be invalidated whether either record existed
+    # or not. In particular, deleting an existing relationship previously left
+    # cached follower/following state stale until its normal expiry.
+    clear_cache(request.user, to_unfollow)
 
     if is_api_request(request):
         return HttpResponse()
