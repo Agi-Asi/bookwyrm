@@ -98,9 +98,9 @@ class Connector(AbstractConnector):
                 formatter=lambda b: get_dict_field(b, "wikidata"),
             ),
             Mapping(
-                "wikipedia_link", remote_field="links", formatter=get_wikipedia_link
+                "wikipediaLink", remote_field="links", formatter=get_wikipedia_link
             ),
-            Mapping("inventaire_id", remote_field="links", formatter=get_inventaire_id),
+            Mapping("inventaireId", remote_field="links", formatter=get_inventaire_id),
         ]
 
     def get_book_data(self, remote_id: str) -> JsonDict:

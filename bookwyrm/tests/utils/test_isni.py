@@ -33,7 +33,7 @@ class Isni(TestCase):
             id="https://isni.org/isni/1234",
             name="Sam Smith",
             isni="1234",
-            viafId="999",
+            viaf="999",
             aliases=["Sammy", "Smitters"],
             bio="Fake BookWyrm Author",
             wikipediaLink="https://fake.wikipedia.org/wiki/Sam_Smith",
@@ -177,4 +177,5 @@ class Isni(TestCase):
         self.assertEqual(author.isfdb, "xx99")
         self.assertEqual(author.openlibrary_key, "beepboop")
         self.assertEqual(author.isni, "1234")
+        self.assertEqual(author.viaf, "999")
         self.assertEqual(author.aliases, ["Bobby Bo", "Sammy", "Smitters"])
