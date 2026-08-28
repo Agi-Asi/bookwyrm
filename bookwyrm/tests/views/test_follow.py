@@ -142,13 +142,17 @@ class FollowViews(TestCase):
         request.user = self.local_user
         self.remote_user.followers.add(self.local_user)
         self.assertEqual(self.remote_user.followers.count(), 1)
-        with patch(
-            "bookwyrm.models.activitypub_mixin.broadcast_task.apply_async"
-        ) as mock:
+        with (
+            patch(
+                "bookwyrm.models.activitypub_mixin.broadcast_task.apply_async"
+            ) as mock,
+            patch("bookwyrm.views.follow.clear_cache") as clear_cache,
+        ):
             views.unfollow(request)
             self.assertEqual(mock.call_count, 1)
             activity = json.loads(mock.call_args_list[0][1]["args"][1])
             self.assertEqual(activity["type"], "Undo")
+            clear_cache.assert_called_once_with(self.local_user, self.remote_user)
 
         self.assertEqual(self.remote_user.followers.count(), 0)
 
